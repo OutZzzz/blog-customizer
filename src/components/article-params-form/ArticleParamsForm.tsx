@@ -2,7 +2,7 @@ import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 
 import styles from './ArticleParamsForm.module.scss';
-import { CSSProperties, useState } from 'react';
+import { CSSProperties, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Select } from 'src/ui/select';
 import { RadioGroup } from 'src/ui/radio-group';
@@ -15,6 +15,7 @@ import {
 	backgroundColors,
 	contentWidthArr,
 } from 'src/constants/articleProps';
+import { useOutsideClickClose } from 'src/ui/select/hooks/useOutsideClickClose';
 
 type ArticleParamsFormProps = {
 	defaultStyle: CSSProperties;
@@ -25,7 +26,9 @@ export const ArticleParamsForm = ({
 	onApply,
 	defaultStyle,
 }: ArticleParamsFormProps) => {
-	const [value, setValue] = useState(false);
+	const containerFormRef = useRef(null);
+
+	const [value, setValue] = useState<boolean>(false);
 	const [selectedDropDownFonts, setSelectedDropDownFonts] = useState(
 		fontFamilyOptions[0]
 	);
@@ -55,6 +58,12 @@ export const ArticleParamsForm = ({
 		onApply(formProps);
 	};
 
+	useOutsideClickClose({
+		isOpen: value,
+		rootRef: containerFormRef,
+		onChange: setValue,
+	});
+
 	const resetStyle: React.FormEventHandler<HTMLFormElement> = () => {
 		setSelectedDropDownFonts(fontFamilyOptions[0]);
 		setSelectedRadioFontSize(fontSizeOptions[0]);
@@ -73,7 +82,8 @@ export const ArticleParamsForm = ({
 				}}
 			/>
 			<aside
-				className={clsx(styles.container, { [styles.container_open]: value })}>
+				className={clsx(styles.container, { [styles.container_open]: value })}
+				ref={containerFormRef}>
 				<form
 					className={styles.form}
 					onSubmit={updateStyle}
